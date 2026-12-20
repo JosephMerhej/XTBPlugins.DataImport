@@ -547,6 +547,9 @@ namespace DataImport
 
             labelOptionSetValuesOrLabel.Visible = false;
             settingsOptionSetValuesOrLabel.Visible = false;
+            labelMultiSelectDelimiter.Visible = false;
+            settingsMultiSelectDelimiter.Visible = false;
+            settingsMultiSelectDelimiter.Text = ";";
             labelLookupFoundMultipleRecords.Visible = false;
 
             mainTableLayout.RowStyles[1] = new RowStyle(SizeType.Percent, 0);
@@ -644,6 +647,11 @@ namespace DataImport
             settings.OptionSetValuesOrLabel = settingsOptionSetValuesOrLabel.SelectedItem.ToString();
         }
 
+        private void settingsMultiSelectDelimiter_TextChanged(object sender, EventArgs e)
+        {
+            settings.MultiSelectDelimiter = settingsMultiSelectDelimiter.Text;
+        }
+
         private void settingsLookupFoundMultipleRecords_SelectedIndexChanged(object sender, EventArgs e)
         {
             settings.LookupFoundMultipleRecords = settingsLookupFoundMultipleRecords.SelectedItem.ToString();
@@ -684,7 +692,7 @@ namespace DataImport
                             {
                                 processBoolean(e.RowIndex, a.AttributeType.ToString());
                             }
-                            if (a.AttributeType.ToString() == "Picklist" || a.AttributeType.ToString() == "State" || a.AttributeType.ToString() == "Status")
+                            if (a.AttributeType.ToString() == "Picklist" || a.AttributeType.ToString() == "State" || a.AttributeType.ToString() == "Status" || a is MultiSelectPicklistAttributeMetadata)
                             {
                                 processChoice(e.RowIndex, a.AttributeType.ToString());
                             }
@@ -798,6 +806,11 @@ namespace DataImport
         {
             labelOptionSetValuesOrLabel.Visible = true;
             settingsOptionSetValuesOrLabel.Visible = true;
+            if (dataType == "Virtual")
+            {
+                labelMultiSelectDelimiter.Visible = true;
+                settingsMultiSelectDelimiter.Visible = true;
+            }
 
             //Set Data Type
             DataGridViewCell data3 = dataGridViewMapping.Rows[row].Cells["DataType"] as DataGridViewCell;
@@ -841,7 +854,7 @@ namespace DataImport
                         {
                             processBoolean(dRow, a.AttributeType.ToString());
                         }
-                        if (a.AttributeType.ToString() == "Picklist" || a.AttributeType.ToString() == "State" || a.AttributeType.ToString() == "Status")
+                        if (a.AttributeType.ToString() == "Picklist" || a.AttributeType.ToString() == "State" || a.AttributeType.ToString() == "Status" || a is MultiSelectPicklistAttributeMetadata)
                         {
                             processChoice(dRow, a.AttributeType.ToString());
                         }
@@ -951,6 +964,7 @@ namespace DataImport
                         settingsKeyFoundMultipleRecords.SelectedItem = settings.KeyFoundMultipleRecords;
                         settingsLookupFoundMultipleRecords.SelectedItem = settings.LookupFoundMultipleRecords;
                         settingsOptionSetValuesOrLabel.SelectedItem = settings.OptionSetValuesOrLabel;
+                        settingsMultiSelectDelimiter.Text = settings.MultiSelectDelimiter ?? ";";
                         completeRecords.Checked = settings.CompleteRecordsPostAction;
                         dataGridViewMapping.Rows.Clear();
 
@@ -1066,6 +1080,7 @@ namespace DataImport
             settings.CrmAction = settingsCrmAction.SelectedItem.ToString();
             settings.LookupFoundMultipleRecords = settingsLookupFoundMultipleRecords.SelectedItem.ToString();
             settings.OptionSetValuesOrLabel = settingsOptionSetValuesOrLabel.SelectedItem.ToString();
+            settings.MultiSelectDelimiter = settingsMultiSelectDelimiter.Text;
             settings.KeyFoundMultipleRecords = settingsKeyFoundMultipleRecords.SelectedItem.ToString();
 
             successnumber = 0;
@@ -1373,27 +1388,15 @@ namespace DataImport
                                         }
                                         else if (myfieldtype == "Virtual")
                                         {
-                                            OptionSetValueCollection multioptionset = new OptionSetValueCollection();
-                                            string authors;
-                                            if (xlRange.Cells[iRow, iCol].Equals(typeof(String)))
-                                                authors = xlRange.Cells[iRow, iCol].value.Replace(" ", "");
-                                            else
-                                                authors = xlRange.Cells[iRow, iCol].value.ToString().Replace(" ", "");
-                                            // Split authors separated by a comma followed by space  
-                                            string[] authorsList = authors.Split(';');
-                                            foreach (string author in authorsList)
+                                            List<string> invalidItems = new List<string>();
+                                            string cellText = xlRange.Cells[iRow, iCol].value.ToString();
+                                            OptionSetValueCollection multioptionset = ParseMultiSelectCell(cellText, a.LogicalName, invalidItems);
+                                            foreach (string invalidItem in invalidItems)
                                             {
-                                                try
-                                                { 
-                                                    multioptionset.Add(new OptionSetValue(Convert.ToInt32(author))); //Swimming
-                                                }
-                                                catch (FormatException)
-                                                {
-                                                    // Update Logs
-                                                    AddToLogRow(row, "⚠ MultiSelect OptionSet field : " + myfieldlabel + ": " + ((Excel.Range)xlRange.Cells[iRow, iCol]).Value2.ToString() + " is not valid.");
-                                                    richTextBoxAll.Text += Environment.NewLine + "⚠LINE" + iRow + " - MultiSelect OptionSet field : " + myfieldlabel + ": " + xlRange.Cells[iRow, iCol].value.ToString() + " is not valid.";
-                                                    richTextBoxWarning.Text += Environment.NewLine + "⚠LINE" + iRow + " - MultiSelect OptionSet field : " + myfieldlabel + ": " + xlRange.Cells[iRow, iCol].value.ToString() + " is not valid.";
-                                                }
+                                                // Update Logs
+                                                AddToLogRow(row, "⚠ MultiSelect OptionSet field : " + myfieldlabel + ": " + invalidItem + " is not valid.");
+                                                richTextBoxAll.Text += Environment.NewLine + "⚠LINE" + iRow + " - MultiSelect OptionSet field : " + myfieldlabel + ": " + invalidItem + " is not valid.";
+                                                richTextBoxWarning.Text += Environment.NewLine + "⚠LINE" + iRow + " - MultiSelect OptionSet field : " + myfieldlabel + ": " + invalidItem + " is not valid.";
                                             }
                                             record[logicalnm[iCol - 1]] = multioptionset;
                                         }
@@ -1547,29 +1550,8 @@ namespace DataImport
                                     }
                                     else if(myfieldtype=="Virtual")
                                     {
-                                        OptionSetValueCollection multioptionsetfield = new OptionSetValueCollection();
-                                        string stringItem;
-                                        if (xlRange.Cells[iRow, iCol].Equals(typeof(String)))
-                                            stringItem = xlRange.Cells[iRow, iCol].value.Replace(" ", "");
-                                        else
-                                            stringItem = xlRange.Cells[iRow, iCol].value.ToString().Replace(" ", "");
-
-                                        string[] stringList = stringItem.Split(';');
-                                        int[] intValue = new int[stringList.Length];
-                                        for (int aut=0;aut< stringList.Length;aut++)
-                                        {
-                                            try
-                                            {
-                                                intValue[aut]= (Convert.ToInt32(stringList[aut]));
-                                            }
-                                            catch (FormatException)
-                                            {
-                                                // Update Logs
-                                                AddToLogRow(row, "⚠ MultiSelect OptionSet field : " + myfieldlabel + ": " + ((Excel.Range)xlRange.Cells[iRow, iCol]).Value2.ToString() + " is not valid.");
-                                                richTextBoxAll.Text += Environment.NewLine + "⚠LINE" + iRow + " - MultiSelect OptionSet field : " + myfieldlabel + ": " + xlRange.Cells[iRow, iCol].value.ToString() + " is not valid.";
-                                                richTextBoxWarning.Text += Environment.NewLine + "⚠LINE" + iRow + " - MultiSelect OptionSet field : " + myfieldlabel + ": " + xlRange.Cells[iRow, iCol].value.ToString() + " is not valid.";
-                                            }
-                                        }
+                                        OptionSetValueCollection multioptionsetfield = (OptionSetValueCollection)record[logicalnm[iCol - 1]];
+                                        int[] intValue = multioptionsetfield.Select(o => o.Value).ToArray();
                                         qe.Criteria.AddCondition(new ConditionExpression(logicalnm[iCol - 1], ConditionOperator.In, intValue));
                                     }
                                     else if (myfieldtype == "Lookup" || myfieldtype == "Customer" || myfieldtype == "PartyList" || myfieldtype == "Owner")
@@ -2057,6 +2039,36 @@ namespace DataImport
             });
         }
 
+        private OptionSetValueCollection ParseMultiSelectCell(string cellText, string attributeName, List<string> invalidItems)
+        {
+            OptionSetValueCollection multioptionset = new OptionSetValueCollection();
+            string delimiter = string.IsNullOrEmpty(settings.MultiSelectDelimiter) ? ";" : settings.MultiSelectDelimiter;
+            string[] items = cellText.Split(new[] { delimiter }, StringSplitOptions.None);
+            bool labelsFirst = settings.OptionSetValuesOrLabel == "Labels";
+
+            var multiSelectMetadata = (MultiSelectPicklistAttributeMetadata)resultsaved.Attributes.FirstOrDefault(myattribute => String.Equals(myattribute.LogicalName, attributeName, StringComparison.OrdinalIgnoreCase));
+            var options = (from o in multiSelectMetadata.OptionSet.Options
+                           select new { Value = o.Value, Text = o.Label.UserLocalizedLabel.Label }).ToList();
+
+            foreach (string item in items)
+            {
+                string label = item.Trim();
+                if (label == "")
+                    continue;
+
+                int? labelValue = options.Where(o => o.Text == label).Select(o => o.Value).FirstOrDefault();
+                int parsedValue;
+                int? numericValue = int.TryParse(label.Replace(" ", ""), out parsedValue) ? parsedValue : (int?)null;
+
+                int? optionValue = labelsFirst ? (labelValue ?? numericValue) : (numericValue ?? labelValue);
+                if (optionValue.HasValue)
+                    multioptionset.Add(new OptionSetValue(optionValue.Value));
+                else
+                    invalidItems.Add(label);
+            }
+
+            return multioptionset;
+        }
 
         #endregion Import
     }
