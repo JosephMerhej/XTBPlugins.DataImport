@@ -65,6 +65,8 @@ namespace DataImport
             this.labelEntity = new System.Windows.Forms.Label();
             this.settingsEntity = new System.Windows.Forms.ComboBox();
             this.settingsOptionSetValuesOrLabel = new System.Windows.Forms.ComboBox();
+            this.labelMultiSelectDelimiter = new System.Windows.Forms.Label();
+            this.settingsMultiSelectDelimiter = new System.Windows.Forms.TextBox();
             this.settingsCrmAction = new System.Windows.Forms.ComboBox();
             this.logTextBox = new System.Windows.Forms.RichTextBox();
             this.instructionBox = new System.Windows.Forms.RichTextBox();
@@ -323,7 +325,7 @@ namespace DataImport
             // 
             this.LogToggle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.LogToggle.Location = new System.Drawing.Point(30, 545);
+            this.LogToggle.Location = new System.Drawing.Point(30, 602);
             this.LogToggle.MinimumSize = new System.Drawing.Size(340, 32);
             this.LogToggle.Name = "LogToggle";
             this.LogToggle.Size = new System.Drawing.Size(340, 32);
@@ -363,7 +365,7 @@ namespace DataImport
             | System.Windows.Forms.AnchorStyles.Right)));
             this.RefreshLogs.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
             this.RefreshLogs.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F);
-            this.RefreshLogs.Location = new System.Drawing.Point(296, 503);
+            this.RefreshLogs.Location = new System.Drawing.Point(296, 560);
             this.RefreshLogs.MinimumSize = new System.Drawing.Size(75, 32);
             this.RefreshLogs.Name = "RefreshLogs";
             this.RefreshLogs.Size = new System.Drawing.Size(75, 32);
@@ -375,7 +377,7 @@ namespace DataImport
             // labelFilterLogs
             // 
             this.labelFilterLogs.AutoSize = true;
-            this.labelFilterLogs.Location = new System.Drawing.Point(30, 475);
+            this.labelFilterLogs.Location = new System.Drawing.Point(30, 532);
             this.labelFilterLogs.Name = "labelFilterLogs";
             this.labelFilterLogs.Size = new System.Drawing.Size(77, 20);
             this.labelFilterLogs.TabIndex = 11;
@@ -383,7 +385,7 @@ namespace DataImport
             // 
             // copyText
             // 
-            this.copyText.Location = new System.Drawing.Point(215, 504);
+            this.copyText.Location = new System.Drawing.Point(215, 561);
             this.copyText.MinimumSize = new System.Drawing.Size(75, 32);
             this.copyText.Name = "copyText";
             this.copyText.Size = new System.Drawing.Size(75, 32);
@@ -403,7 +405,7 @@ namespace DataImport
             "✓ SUCCESS",
             "❌ ERRORS",
             "⚠ WARNINGS"});
-            this.textView.Location = new System.Drawing.Point(30, 505);
+            this.textView.Location = new System.Drawing.Point(30, 562);
             this.textView.MinimumSize = new System.Drawing.Size(180, 0);
             this.textView.Name = "textView";
             this.textView.Size = new System.Drawing.Size(180, 28);
@@ -501,6 +503,26 @@ namespace DataImport
             this.settingsOptionSetValuesOrLabel.TabIndex = 7;
             this.settingsOptionSetValuesOrLabel.Visible = false;
             this.settingsOptionSetValuesOrLabel.SelectedIndexChanged += new System.EventHandler(this.settingsOptionSetValuesOrLabel_SelectedIndexChanged);
+            // 
+            // labelMultiSelectDelimiter
+            // 
+            this.labelMultiSelectDelimiter.AutoSize = true;
+            this.labelMultiSelectDelimiter.Location = new System.Drawing.Point(30, 465);
+            this.labelMultiSelectDelimiter.Name = "labelMultiSelectDelimiter";
+            this.labelMultiSelectDelimiter.Size = new System.Drawing.Size(197, 20);
+            this.labelMultiSelectDelimiter.TabIndex = 26;
+            this.labelMultiSelectDelimiter.Text = "MultiSelect field delimiter";
+            this.labelMultiSelectDelimiter.Visible = false;
+            // 
+            // settingsMultiSelectDelimiter
+            // 
+            this.settingsMultiSelectDelimiter.Location = new System.Drawing.Point(30, 488);
+            this.settingsMultiSelectDelimiter.Name = "settingsMultiSelectDelimiter";
+            this.settingsMultiSelectDelimiter.Size = new System.Drawing.Size(80, 26);
+            this.settingsMultiSelectDelimiter.TabIndex = 27;
+            this.settingsMultiSelectDelimiter.Text = ";";
+            this.settingsMultiSelectDelimiter.Visible = false;
+            this.settingsMultiSelectDelimiter.TextChanged += new System.EventHandler(this.settingsMultiSelectDelimiter_TextChanged);
             // 
             // settingsCrmAction
             // 
@@ -840,6 +862,8 @@ namespace DataImport
             this.settingsPanel.Controls.Add(this.settingsLookupFoundMultipleRecords);
             this.settingsPanel.Controls.Add(this.labelOptionSetValuesOrLabel);
             this.settingsPanel.Controls.Add(this.settingsOptionSetValuesOrLabel);
+            this.settingsPanel.Controls.Add(this.labelMultiSelectDelimiter);
+            this.settingsPanel.Controls.Add(this.settingsMultiSelectDelimiter);
             this.settingsPanel.Controls.Add(this.labelFilterLogs);
             this.settingsPanel.Controls.Add(this.textView);
             this.settingsPanel.Controls.Add(this.copyText);
@@ -1010,6 +1034,8 @@ namespace DataImport
         private System.Windows.Forms.Label labelEntity;
         private System.Windows.Forms.Label labelCrmAction;
         private System.Windows.Forms.Label labelOptionSetValuesOrLabel;
+        private System.Windows.Forms.Label labelMultiSelectDelimiter;
+        private System.Windows.Forms.TextBox settingsMultiSelectDelimiter;
         private System.Windows.Forms.RichTextBox logTextBox;
         private System.Windows.Forms.ToolStripButton resetButton;
         private System.Windows.Forms.Label labelLookupFoundMultipleRecords;
